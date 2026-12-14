@@ -19,7 +19,7 @@ interface EnvConfig {
 
 const envConfigs: EnvConfig[] = [
   {
-    name: 'VITE_SUPABASE_URL',
+    name: 'NEXT_PUBLIC_SUPABASE_URL',
     requiredInStrict: true,
     description: 'Supabase project URL',
     validate: (value) => {
@@ -30,7 +30,7 @@ const envConfigs: EnvConfig[] = [
     },
   },
   {
-    name: 'VITE_SUPABASE_ANON_KEY',
+    name: 'NEXT_PUBLIC_SUPABASE_ANON_KEY',
     requiredInStrict: true,
     description: 'Supabase anonymous (publishable) key',
     validate: (value) => (value.length < 20 ? 'Supabase anon key appears invalid' : true),
@@ -42,7 +42,7 @@ const envConfigs: EnvConfig[] = [
     validate: (value) => (value.length < 20 ? 'Service role key appears invalid' : true),
   },
   {
-    name: 'VITE_STRIPE_PUBLISHABLE_KEY',
+    name: 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
     requiredInStrict: false,
     description: 'Stripe publishable key (client)',
     validate: (value) => (!value.startsWith('pk_') ? 'Must start with pk_' : true),
@@ -60,7 +60,7 @@ const envConfigs: EnvConfig[] = [
     validate: (value) => (!value.startsWith('whsec_') ? 'Must start with whsec_' : true),
   },
   {
-    name: 'VITE_SITE_URL',
+    name: 'NEXT_PUBLIC_SITE_URL',
     requiredInStrict: true,
     description: 'Public site URL',
     validate: (value) =>
@@ -96,9 +96,9 @@ export function validateEnvironment(strict = false): EnvValidationResult {
   const warnings: string[] = [];
   const mode = strict ? 'strict' : 'local';
 
-  const hasSupabaseUrl = !!process.env.VITE_SUPABASE_URL && !isPlaceholder(process.env.VITE_SUPABASE_URL);
+  const hasSupabaseUrl = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !isPlaceholder(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const hasSupabaseAnon =
-    !!process.env.VITE_SUPABASE_ANON_KEY && !isPlaceholder(process.env.VITE_SUPABASE_ANON_KEY);
+    !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && !isPlaceholder(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
   if (!strict && !hasSupabaseUrl && !hasSupabaseAnon) {
     warnings.push(
@@ -126,7 +126,7 @@ export function validateEnvironment(strict = false): EnvValidationResult {
     }
   }
 
-  const stripePub = process.env.VITE_STRIPE_PUBLISHABLE_KEY;
+  const stripePub = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
   const stripeSecret = process.env.STRIPE_SECRET_KEY;
   const stripeWebhook = process.env.STRIPE_WEBHOOK_SECRET;
   const anyStripe = [stripePub, stripeSecret, stripeWebhook].some(
@@ -143,9 +143,6 @@ export function validateEnvironment(strict = false): EnvValidationResult {
     if (!stripeWebhook || isPlaceholder(stripeWebhook)) {
       warnings.push('STRIPE_WEBHOOK_SECRET missing — order confirmation needs webhooks');
     }
-  }
-
-  if (strict && hasSupabaseUrl && hasSupabaseAnon) {
   }
 
   return { valid: missing.length === 0, missing, warnings, mode };
